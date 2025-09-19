@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kru Pai Classroom | ข้อสอบพืช ม.ต้น (40 ข้อ)</title>
+<style>
+  :root{
+    --primary:#2e7d32; --accent:#a5d6a7; --ink:#1b1b1b; --bg:#f6fff7;
+    --ok:#1b5e20; --bad:#b71c1c;
+  }
+  *{box-sizing:border-box}
+  body{font-family:Tahoma,system-ui,"Noto Sans Thai",sans-serif;background:var(--bg);color:var(--ink);margin:0}
+  header{background:linear-gradient(90deg,var(--primary),#43a047);color:#fff;padding:22px 16px;text-align:center}
+  header h1{margin:4px 0 0;font-size:1.5rem}
+  .brand{font-weight:800;letter-spacing:.4px}
+  main{max-width:1000px;margin:18px auto 100px;padding:0 16px}
+  .card{background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.08);padding:18px;margin:16px 0}
+  h2{font-size:1.2rem;margin:0 0 12px}
+  .q{margin:10px 0;padding:12px;border:1px solid #e0f2e9;border-radius:12px;background:#fbfffc}
+  .q strong{display:block;margin-bottom:6px}
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+  label.opt{display:block;border:1px solid #cfe9dc;border-radius:10px;padding:8px 10px;cursor:pointer;transition:.2s}
+  input[type=radio]{margin-right:6px}
+  .footer{position:fixed;left:0;right:0;bottom:0;background:#fffffffa;border-top:1px solid #e6e6e6;padding:10px 16px;display:flex;gap:10px;justify-content:center;z-index:5}
+  button{padding:10px 16px;border-radius:12px;border:none;background:var(--primary);color:#fff;font-weight:700;cursor:pointer}
+  button.secondary{background:#455a64}
+  .hide{display:none}
+  .muted{color:#555;font-size:.95rem}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .big{font-size:2rem;font-weight:800}
+  .pass{color:var(--ok)} .fail{color:var(--bad)}
+  .banner{background:#e3f2fd;border:1px solid #bbdefb;padding:8px 12px;border-radius:12px;margin-bottom:10px}
+  .correct{background:#e8f5e9 !important;border-color:#a5d6a7 !important}
+  .wrong{background:#ffebee !important;border-color:#ef9a9a !important}
+  .keylist{columns:2;column-gap:24px}
+  @media(max-width:700px){.keylist{columns:1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Kru Pai Classroom</div>
+  <h1>ข้อสอบพืช ม.ต้น (40 ข้อ)</h1>
+  <p class="muted">หน้าเริ่ม • หน้าทำข้อสอบ • หน้าสรุปคะแนน • เฉลยหลังตรวจ</p>
+</header>
+
+<main>
+  <!-- START PAGE -->
+  <section id="start" class="card">
+    <h2>เริ่มทำแบบทดสอบ</h2>
+    <div class="grid2">
+      <div>
+        <label>ชื่อผู้ทำแบบทดสอบ <span style="color:#c62828">*</span></label>
+        <input id="playerName" type="text" placeholder="เช่น Mind, Beam" style="width:100%;padding:10px;border:1px solid #cfe9dc;border-radius:10px">
+      </div>
+      <div>
+        <label>ห้อง/โรงเรียน (ถ้ามี)</label>
+        <input id="playerClass" type="text" placeholder="ม.3/1 – โรงเรียนตัวอย่าง" style="width:100%;padding:10px;border:1px solid #cfe9dc;border-radius:10px">
+      </div>
+    </div>
+    <div class="tips" style="margin-top:10px;background:#fff8e1;border:1px dashed #ffd54f;padding:10px;border-radius:12px">
+      ทำครบแล้วกด <b>“ตรวจและไปหน้าสรุปคะแนน”</b> เพื่อดูคะแนนและเฉลย
+    </div>
+    <div style="margin-top:10px"><button onclick="startQuiz()">เริ่มทำแบบทดสอบ</button></div>
+  </section>
+
+  <!-- QUIZ PAGE -->
+  <section id="quiz" class="hide">
+    <div id="quizBanner" class="banner hide">โหมดดูเฉลยบนข้อ: เขียว=ถูก, ชมพู=ตัวเลือกที่ตอบผิด (อินพุตถูกล็อก)</div>
+    <div id="qArea" class="card">
+      <h2>แบบทดสอบ 40 ข้อ (ปรนัย 4 ตัวเลือก)</h2>
+      <div id="questions"></div>
+    </div>
+  </section>
+
+  <!-- RESULT PAGE -->
+  <section id="result" class="hide">
+    <div class="card">
+      <h2>สรุปผลการทำแบบทดสอบ</h2>
+      <p class="muted">ผู้ทำแบบทดสอบ: <b id="rName"></b></p>
+      <div class="grid2">
+        <div class="card" style="margin:0"><div>คะแนน</div><div class="big" id="rScore"></div></div>
+        <div class="card" style="margin:0"><div>เปอร์เซ็นต์</div><div class="big" id="rPercent"></div></div>
+      </div>
+      <p id="rStatus" class="big" style="margin-top:12px"></p>
+
+      <div class="card" style="margin-top:12px">
+        <h2>เฉลย (แสดงหลังตรวจ)</h2>
+        <div class="keylist" id="keyList"></div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="secondary" onclick="window.print()">พิมพ์/บันทึก PDF</button>
+        <button onclick="seeOnItems()">ดูเฉลยบนข้อ (ไฮไลต์)</button>
+        <button onclick="restart()">ทำใหม่</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="footer">
+  <button id="btnGrade" onclick="grade()" class="hide">ตรวจและไปหน้าสรุปคะแนน</button>
+</div>
+
+<script>
+/* -------- ข้อมูลข้อสอบ (40 ข้อ) -------- */
+const DATA = [
+  // [คำถาม, [A,B,C,D], เฉลยเป็นตัวอักษร A-D]
+  ["ส่วนใดของพืชทำหน้าที่สังเคราะห์ด้วยแสง", ["ราก","ลำต้น","ใบ","ดอก"], "C"],
+  ["ส่วนใดของรากทำหน้าที่ดูดน้ำและแร่ธาตุเข้าสู่พืช", ["รากแก้ว","รากแขนง","ขนราก","เปลือกราก"], "C"],
+  ["ท่อลำเลียงที่ทำหน้าที่ลำเลียงน้ำและแร่ธาตุคือ", ["โฟลเอ็ม","ไซเล็ม","คอร์เทกซ์","คิวติน"], "B"],
+  ["ส่วนใดของดอกพืชที่มีสีสันสวยงามเพื่อดึงดูดแมลง", ["กลีบเลี้ยง","กลีบดอก","เกสรตัวผู้","เกสรตัวเมีย"], "B"],
+  ["หน้าที่หลักของผลคืออะไร", ["สังเคราะห์แสง","สะสมอาหาร","ปกป้องเมล็ด","ดูดซึมสารอาหาร"], "C"],
+
+  ["วัตถุดิบที่จำเป็นในการสังเคราะห์ด้วยแสงคือ", ["น้ำและออกซิเจน","คาร์บอนไดออกไซด์และน้ำ","ไนโตรเจนและน้ำ","น้ำและแร่ธาตุ"], "B"],
+  ["ผลิตภัณฑ์หลักของการสังเคราะห์ด้วยแสงคือ", ["กลูโคสและออกซิเจน","โปรตีนและออกซิเจน","คาร์บอนไดออกไซด์และออกซิเจน","น้ำและไนโตรเจน"], "A"],
+  ["การหายใจระดับเซลล์ของพืชเกิดขึ้นที่ออร์แกเนลล์ใด", ["นิวเคลียส","ไซโตพลาสซึม","ไมโทคอนเดรีย","คลอโรพลาสต์"], "C"],
+  ["สารสีใดในใบพืชทำหน้าที่ดูดพลังงานแสง", ["คลอโรฟิลล์","แคโรทีนอยด์","แอนโทไซยานิน","ไซยาโนฟิลล์"], "A"],
+  ["สมการสังเคราะห์ด้วยแสงคือ", ["CO₂ + H₂O → C₆H₁₂O₆ + O₂","O₂ + H₂O → CO₂ + C₆H₁₂O₆","H₂O + C₆H₁₂O₆ → CO₂ + O₂","CO₂ + O₂ → C₆H₁₂O₆ + H₂O"], "A"],
+
+  ["การสืบพันธุ์แบบไม่อาศัยเพศของพืชคือข้อใด", ["การเกิดเมล็ด","การแตกหน่อ","การผสมเกสร","การสร้างผล"], "B"],
+  ["ส่วนที่เป็นอับเรณูอยู่ในโครงสร้างใด", ["กลีบเลี้ยง","กลีบดอก","เกสรตัวผู้","เกสรตัวเมีย"], "C"],
+  ["การปฏิสนธิของพืชมีการรวมตัวกันระหว่าง", ["เซลล์ไข่กับละอองเกสร","เซลล์สืบพันธุ์เพศผู้กับเซลล์ไข่","เซลล์สืบพันธุ์เพศผู้กับกลีบดอก","เซลล์สืบพันธุ์เพศเมียกับใบ"], "B"],
+  ["ส่วนใดพัฒนาเป็นเมล็ดหลังการปฏิสนธิ", ["รังไข่","ออวุล","กลีบดอก","ก้านเกสร"], "B"],
+  ["ส่วนใดพัฒนาเป็นผลหลังการปฏิสนธิ", ["รังไข่","ออวุล","เกสรตัวผู้","ใบ"], "A"],
+
+  ["การหันของยอดพืชไปทางแสงเรียกว่า", ["ฮีเลียโทรปิซึม","โฟโตโทรปิซึม","ไฮโดรโทรปิซึม","จีโอทรอปิซึม"], "B"],
+  ["รากพืชที่เจริญลงดินเพราะแรงโน้มถ่วง เรียกว่า", ["โฟโตโทรปิซึม","จีโอทรอปิซึม","ไฮโดรโทรปิซึม","นาสติซึม"], "B"],
+  ["การหุบของใบไมยราพเมื่อถูกสัมผัสเป็นการตอบสนองแบบใด", ["โฟโตโทรปิซึม","จีโอทรอปิซึม","นาสติซึม","ไฮโดรโทรปิซึม"], "C"],
+  ["ฮอร์โมนพืชที่ทำให้ยอดยืดตัวคือ", ["ออกซิน","ไซโทไคนิน","จิบเบอเรลลิน","เอทิลีน"], "A"],
+  ["ฮอร์โมนที่ทำให้ผลไม้สุกเร็วขึ้นคือ", ["ออกซิน","เอทิลีน","จิบเบอเรลลิน","ไซโทไคนิน"], "B"],
+
+  ["พืชกลุ่มใดไม่มีท่อลำเลียง", ["มอส","เฟิร์น","สน","มะม่วง"], "A"],
+  ["พืชใบเลี้ยงเดี่ยวมีลักษณะเด่นคือ", ["เส้นใบแบบร่างแห","รากแก้ว","กลีบดอกเป็นพหุคูณของ 3","ท่อลำเลียงเรียงเป็นวง"], "C"],
+  ["พืชใบเลี้ยงคู่มีลักษณะเด่นคือ", ["เส้นใบแบบขนาน","กลีบดอกพหุคูณของ 3","รากฝอย","มีวงท่อลำเลียงเรียงเป็นระเบียบ"], "D"],
+  ["พืชกลุ่มใดสืบพันธุ์ด้วยสปอร์", ["สน","มะม่วง","เฟิร์น","ดอกทานตะวัน"], "C"],
+  ["พืชที่สร้างเมล็ดแต่ไม่มีดอกคือ", ["เฟิร์น","มอส","สน","หญ้า"], "C"],
+
+  ["ส่วนใดของอ้อยที่เก็บสะสมน้ำตาล", ["ใบ","ราก","ลำต้น","ดอก"], "C"],
+  ["มันสำปะหลังสะสมอาหารในรูปใด", ["โปรตีน","น้ำตาลซูโครส","แป้ง","ไขมัน"], "C"],
+  ["ถั่วเหลืองสะสมอาหารในรูปใด", ["โปรตีน","ไขมัน","คาร์โบไฮเดรต","น้ำตาล"], "A"],
+  ["ข้าวโพดใช้ประโยชน์หลักคือ", ["น้ำมัน","เมล็ดเป็นอาหาร","รากเป็นยาสมุนไพร","ลำต้นใช้ทำกระดาษ"], "B"],
+  ["พืชใดที่ใช้ทำยาแก้เจ็บคอ", ["มะนาว","ฟ้าทะลายโจร","ใบชา","ขมิ้น"], "B"],
+
+  ["พืชใดเป็นไม้ยืนต้น", ["หญ้าแพรก","มะม่วง","ข้าว","ข้าวโพด"], "B"],
+  ["พืชใดเป็นไม้ล้มลุก", ["ข้าว","มะม่วง","มังคุด","สน"], "A"],
+  ["การปลูกพืชหมุนเวียนมีประโยชน์อย่างไร", ["เพิ่มความสวยงาม","ลดศัตรูพืชและเพิ่มความอุดมสมบูรณ์ของดิน","ทำให้ผลผลิตออกเร็ว","ทำให้ดินแห้งเร็ว"], "B"],
+  ["พืชตระกูลถั่วมีปมรากที่ช่วยตรึงไนโตรเจนด้วยจุลินทรีย์ชนิดใด", ["สาหร่ายสีเขียวแกมน้ำเงิน","ไรโซเบียม","ยีสต์","เชื้อรา"], "B"],
+  ["พืช CAM เช่นสับปะรด มีการเปิดปากใบในช่วงเวลาใด", ["กลางวัน","กลางคืน","เช้า","เย็น"], "B"],
+
+  ["ปากใบของพืชส่วนใหญ่อยู่ด้านใดของใบ", ["ด้านบน","ด้านล่าง","ทั้งสองด้านเท่ากัน","ไม่มีเลย"], "B"],
+  ["พืชที่มีรากเก็บอาหารได้แก่", ["มันสำปะหลัง","แครอท","หัวผักกาด","ถูกทุกข้อ"], "D"],
+  ["ส่วนประกอบของเมล็ดที่เจริญเป็นต้นอ่อนคือ", ["เปลือกหุ้มเมล็ด","คัพภะ (เอ็นโดสเปิร์ม)","เอ็มบริโอ","รังไข่"], "C"],
+  ["ส่วนใดของเมล็ดที่เป็นแหล่งอาหารสะสม", ["คัพภะ (เอ็นโดสเปิร์ม)","เอ็มบริโอ","เปลือกเมล็ด","เยื่อหุ้มเมล็ด"], "A"],
+  ["พืชใดต่อไปนี้จัดเป็นพืชเศรษฐกิจของไทย", ["ข้าว","มะม่วง","ยางพารา","ถูกทุกข้อ"], "D"],
+];
+
+/* --------- สร้างข้อสอบ --------- */
+const letters = ["A","B","C","D"];
+
+function el(tag, attrs={}, html=""){
+  const d=document.createElement(tag);
+  for(const k in attrs){ d.setAttribute(k, attrs[k]); }
+  d.innerHTML = html; return d;
+}
+
+function renderQuiz(){
+  const host = document.getElementById("questions");
+  DATA.forEach((row, idx)=>{
+    const [q, choices] = row;
+    const n = idx+1;
+    const box = el("div", {class:"q"});
+    const opts = choices.map((c,j)=>
+      `<label class="opt"><input type="radio" name="q${n}" value="${letters[j]}">${letters[j]}. ${c}</label>`
+    ).join("");
+    box.innerHTML = `<strong>${n}. ${q}</strong><div class="opts">${opts}</div>`;
+    host.appendChild(box);
+  });
+}
+
+function startQuiz(){
+  const name=document.getElementById('playerName').value.trim();
+  if(!name){ alert('กรอกชื่อก่อนเริ่มทำแบบทดสอบนะจ๊ะ'); return; }
+  renderQuiz();
+  document.getElementById('start').classList.add('hide');
+  document.getElementById('quiz').classList.remove('hide');
+  document.getElementById('btnGrade').classList.remove('hide');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* --------- ตรวจคะแนน + เฉลย --------- */
+function grade(){
+  let score=0;
+  const keyLetters = DATA.map(d=>d[2]); // เฉลย A-D
+  for(let i=1;i<=DATA.length;i++){
+    const chosen = document.querySelector(`input[name="q${i}"]:checked`);
+    if(chosen && chosen.value===keyLetters[i-1]) score++;
+  }
+  const percent = Math.round(score*100/DATA.length);
+  const pass = percent>=80;
+
+  // ใส่ผลลัพธ์
+  document.getElementById('rName').textContent = document.getElementById('playerName').value.trim();
+  document.getElementById('rScore').textContent = `${score}/${DATA.length}`;
+  document.getElementById('rPercent').textContent = `${percent}%`;
+  const st = document.getElementById('rStatus');
+  st.textContent = pass ? 'ผ่านเกณฑ์ ✅' : 'ยังไม่ผ่าน ⛳ ลองใหม่อีกครั้ง!';
+  st.className = 'big ' + (pass?'pass':'fail');
+
+  // เฉลยแสดงหลังตรวจ
+  const list = document.getElementById('keyList'); list.innerHTML='';
+  const ul1 = el('ul'); const ul2 = el('ul');
+  keyLetters.forEach((k,i)=>{
+    (i<20?ul1:ul2).appendChild(el('li',{}, `ข้อ ${i+1}: ${k}`));
+  });
+  ul1.style.margin='0'; ul2.style.margin='0';
+  list.appendChild(ul1); list.appendChild(ul2);
+
+  // สลับหน้า
+  document.getElementById('quiz').classList.add('hide');
+  document.getElementById('btnGrade').classList.add('hide');
+  document.getElementById('result').classList.remove('hide');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* --------- โหมดดูเฉลยบนข้อ --------- */
+function seeOnItems(){
+  const keyLetters = DATA.map(d=>d[2]);
+  for(let i=1;i<=DATA.length;i++){
+    const correct = keyLetters[i-1];
+    const labels = document.querySelectorAll(`input[name="q${i}"]`);
+    labels.forEach(inp=>{
+      const lab = inp.closest('label');
+      if(inp.value===correct) lab.classList.add('correct');
+      if(inp.checked && inp.value!==correct) lab.classList.add('wrong');
+      inp.disabled = true;
+    });
+  }
+  document.getElementById('result').classList.add('hide');
+  document.getElementById('quiz').classList.remove('hide');
+  document.getElementById('quizBanner').classList.remove('hide');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* --------- อื่น ๆ --------- */
+function restart(){ location.reload(); }
+</script>
+</body>
+</html>
